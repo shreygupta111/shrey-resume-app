@@ -13,8 +13,23 @@ const CATEGORY_META = {
 export default function Skills({ data, certs }) {
   const [activeCategory, setActiveCategory] = useState('ai_ml')
 
+  if (!data || Object.keys(data).length === 0) {
+    return (
+      <div className="skills">
+        <div className="section-header">
+          <span className="section-num">02</span>
+          <h2 className="section-title">Skills</h2>
+          <p className="section-sub">No skills data available</p>
+        </div>
+        <div style={{padding: '40px', textAlign: 'center', color: 'var(--text3)'}}>
+          <p>No skills have been added to this profile yet.</p>
+        </div>
+      </div>
+    )
+  }
+
   const categories = Object.entries(data)
-  const active = data[activeCategory]
+  const active = data[activeCategory] || []
   const meta = CATEGORY_META[activeCategory]
 
   return (
@@ -22,7 +37,7 @@ export default function Skills({ data, certs }) {
       <div className="section-header">
         <span className="section-num">02</span>
         <h2 className="section-title">Skills</h2>
-        <p className="section-sub">Technologies and tools I work with every day</p>
+        <p className="section-sub">Technologies and expertise</p>
       </div>
 
       <div className="skills__layout">

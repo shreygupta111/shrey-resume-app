@@ -1,12 +1,27 @@
 import './Education.css'
 
 export default function Education({ data }) {
+  if (!data || data.length === 0) {
+    return (
+      <div className="edu">
+        <div className="section-header">
+          <span className="section-num">03</span>
+          <h2 className="section-title">Education</h2>
+          <p className="section-sub">No education data available</p>
+        </div>
+        <div style={{padding: '40px', textAlign: 'center', color: 'var(--text3)'}}>
+          <p>No education history has been added to this profile yet.</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="edu">
       <div className="section-header">
         <span className="section-num">03</span>
         <h2 className="section-title">Education</h2>
-        <p className="section-sub">Academic foundation in computing and software engineering</p>
+        <p className="section-sub">Academic background</p>
       </div>
 
       <div className="edu__grid">

@@ -54,6 +54,15 @@ export default function Hero({ profile, stats }) {
   }, [])
 
   const sectors = stats?.sectors || []
+  
+  if (!profile || !stats) {
+    return <div className="hero"><p style={{color: 'var(--text3)', textAlign: 'center', padding: '100px 20px'}}>Loading profile...</p></div>
+  }
+
+  const displayName = profile.name || 'Professional'
+  const nameParts = displayName.split(' ')
+  const firstName = nameParts[0] || ''
+  const lastName = nameParts.slice(1).join(' ') || ''
 
   return (
     <div className="hero">
@@ -68,37 +77,49 @@ export default function Hero({ profile, stats }) {
 
           <div className="hero__title-block">
             <p className="hero__greeting">Hello, I'm</p>
-            <h1 className="hero__name">Shrey<br/>Gupta</h1>
+            <h1 className="hero__name">
+              {firstName}{lastName && <><br/>{lastName}</>}
+            </h1>
             <div className="hero__title-bar">
               <span className="hero__title-line" />
-              <span className="hero__role">{profile.title}</span>
+              <span className="hero__role">{profile.title || 'Professional'}</span>
             </div>
           </div>
 
-          <p className="hero__summary">{profile.summary}</p>
+          <p className="hero__summary">{profile.summary || 'No summary available.'}</p>
 
           <div className="hero__meta">
-            <div className="hero__meta-item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              {profile.location}
-            </div>
-            <div className="hero__meta-item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              {profile.email}
-            </div>
-            <div className="hero__meta-item">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-              {profile.linkedin}
-            </div>
+            {profile.location && (
+              <div className="hero__meta-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                {profile.location}
+              </div>
+            )}
+            {profile.email && (
+              <div className="hero__meta-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                {profile.email}
+              </div>
+            )}
+            {profile.linkedin && (
+              <div className="hero__meta-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                {profile.linkedin}
+              </div>
+            )}
           </div>
 
           <div className="hero__cta">
-            <a href={`mailto:${profile.email}`} className="hero__btn hero__btn--primary">
-              Get In Touch
-            </a>
-            <a href={`https://${profile.linkedin}`} target="_blank" rel="noreferrer" className="hero__btn hero__btn--secondary">
-              LinkedIn Profile
-            </a>
+            {profile.email && (
+              <a href={`mailto:${profile.email}`} className="hero__btn hero__btn--primary">
+                Get In Touch
+              </a>
+            )}
+            {profile.linkedin && (
+              <a href={`https://${profile.linkedin}`} target="_blank" rel="noreferrer" className="hero__btn hero__btn--secondary">
+                LinkedIn Profile
+              </a>
+            )}
           </div>
         </div>
 
@@ -113,41 +134,47 @@ export default function Hero({ profile, stats }) {
             <div className="hero__card-body">
               <div className="hero__stats-grid">
                 <div className="hero__stat">
-                  <span className="hero__stat-num">{stats.years_experience}+</span>
+                  <span className="hero__stat-num">{stats.years_experience || 0}+</span>
                   <span className="hero__stat-label">Years Experience</span>
                 </div>
                 <div className="hero__stat">
-                  <span className="hero__stat-num">{stats.clients_served}+</span>
+                  <span className="hero__stat-num">{stats.clients_served || 0}+</span>
                   <span className="hero__stat-label">Clients Served</span>
                 </div>
                 <div className="hero__stat">
-                  <span className="hero__stat-num">{stats.certifications}</span>
+                  <span className="hero__stat-num">{stats.certifications || 0}</span>
                   <span className="hero__stat-label">Certifications</span>
                 </div>
                 <div className="hero__stat">
-                  <span className="hero__stat-num">{stats.technologies}+</span>
+                  <span className="hero__stat-num">{stats.technologies || 0}+</span>
                   <span className="hero__stat-label">Technologies</span>
                 </div>
               </div>
 
-              <div className="hero__divider"/>
+              {sectors.length > 0 && (
+                <>
+                  <div className="hero__divider"/>
+                  <div className="hero__sectors">
+                    <p className="hero__sectors-label">Industry Sectors</p>
+                    <div className="hero__sectors-list">
+                      {sectors.map(s => (
+                        <span key={s} className="tag accent">{s}</span>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
 
-              <div className="hero__sectors">
-                <p className="hero__sectors-label">Industry Sectors</p>
-                <div className="hero__sectors-list">
-                  {sectors.map(s => (
-                    <span key={s} className="tag accent">{s}</span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="hero__divider"/>
-
-              <div className="hero__company">
-                <span className="hero__company-label">Current</span>
-                <span className="hero__company-name">{profile.company}</span>
-                <span className="hero__company-period">Sep 2019 – Present</span>
-              </div>
+              {profile.company && (
+                <>
+                  <div className="hero__divider"/>
+                  <div className="hero__company">
+                    <span className="hero__company-label">Current</span>
+                    <span className="hero__company-name">{profile.company}</span>
+                    <span className="hero__company-period">Sep 2019 – Present</span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
