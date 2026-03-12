@@ -1,0 +1,8 @@
+.app { min-height: 100vh; }
+main { max-width: 1200px; margin: 0 auto; padding: 0 24px 80px; }
+section { padding-top: 80px; }
+
+@media (max-width: 768px) {
+  main { padding: 0 16px 60px; }
+  section { padding-top: 60px; }
+}
