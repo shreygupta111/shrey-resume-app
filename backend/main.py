@@ -414,6 +414,251 @@ def get_section(section: str, profile_id: Optional[int] = None):
         raise HTTPException(status_code=404, detail=f"Section '{section}' not found for profile {profile_id}")
     return json.loads(row["data"])
 
+# Intelligent Resume Parser
+def parse_resume_text(text: str) -> dict:
+    """Parse resume text and extract structured data"""
+    lines = [line.strip() for line in text.split('\n') if line.strip()]
+    text_lower = text.lower()
+    
+    # Initialize result structure
+    result = {
+        "profile": {},
+        "experience": [],
+        "skills": {"ai_ml": [], "rpa": [], "programming": [], "data": [], "cloud": [], "other": []},
+        "certifications": [],
+        "education": [],
+        "stats": {"years_experience": 0, "clients_served": 0, "certifications": 0, "technologies": 0, "sectors": []}
+    }
+    
+    # Extract name (usually first non-empty line)
+    if lines:
+        result["profile"]["name"] = lines[0][:100]
+    
+    # Extract email
+    email_match = re.search(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b', text)
+    if email_match:
+        result["profile"]["email"] = email_match.group(0)
+    
+    # Extract phone
+    phone_match = re.search(r'(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}', text)
+    if phone_match:
+        result["profile"]["phone"] = phone_match.group(0)
+    
+    # Extract LinkedIn
+    linkedin_match = re.search(r'linkedin\.com/in/[\w-]+', text, re.IGNORECASE)
+    if linkedin_match:
+        result["profile"]["linkedin"] = linkedin_match.group(0)
+    
+    # Extract location (look for city, state/province, country patterns)
+    location_patterns = [
+        r'([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*,\s*[A-Z]{2,}(?:,\s*[A-Z][a-z]+)?)',  # City, ST, Country
+        r'([A-Z][a-z]+,\s*(?:Canada|USA|United States|India|UK))',
+    ]
+    for pattern in location_patterns:
+        loc_match = re.search(pattern, text)
+        if loc_match:
+            result["profile"]["location"] = loc_match.group(1)
+            break
+    
+    # Extract title/role (look for common job titles near the top)
+    title_keywords = ['engineer', 'developer', 'consultant', 'analyst', 'manager', 'architect', 'specialist', 'lead', 'director']
+    for i, line in enumerate(lines[:10]):  # Check first 10 lines
+        line_lower = line.lower()
+        if any(keyword in line_lower for keyword in title_keywords) and len(line) < 100:
+            result["profile"]["title"] = line
+            break
+    
+    # Extract summary/objective (look for summary section)
+    summary_start = -1
+    summary_keywords = ['summary', 'objective', 'profile', 'about']
+    for i, line in enumerate(lines):
+        if any(keyword in line.lower() for keyword in summary_keywords) and len(line) < 50:
+            summary_start = i + 1
+            break
+    
+    if summary_start > 0:
+        summary_lines = []
+        for i in range(summary_start, min(summary_start + 10, len(lines))):
+            if lines[i] and not any(keyword in lines[i].lower() for keyword in ['experience', 'education', 'skills', 'certification']):
+                summary_lines.append(lines[i])
+            else:
+                break
+        if summary_lines:
+            result["profile"]["summary"] = ' '.join(summary_lines)[:500]
+    
+    # Extract experience
+    exp_section_start = -1
+    for i, line in enumerate(lines):
+        if re.match(r'^(work\s+)?experience|professional\s+experience|employment', line.lower()):
+            exp_section_start = i + 1
+            break
+    
+    if exp_section_start > 0:
+        current_job = None
+        job_id = 1
+        
+        for i in range(exp_section_start, len(lines)):
+            line = lines[i]
+            
+            # Stop if we hit another section
+            if any(keyword in line.lower() for keyword in ['education', 'skills', 'certification', 'projects']) and len(line) < 50:
+                break
+            
+            # Detect company/role (usually bold or all caps, or has dates)
+            date_pattern = r'(20\d{2}|19\d{2})\s*[-–—]\s*(20\d{2}|19\d{2}|present|current)'
+            has_date = re.search(date_pattern, line, re.IGNORECASE)
+            
+            if has_date or (len(line) > 10 and len(line) < 100 and not line.startswith('-') and not line.startswith('•')):
+                # This might be a new job entry
+                if current_job:
+                    result["experience"].append(current_job)
+                
+                current_job = {
+                    "id": job_id,
+                    "company": line.split('|')[0].strip() if '|' in line else line.split(',')[0].strip(),
+                    "role": "Professional",
+                    "period": has_date.group(0) if has_date else "",
+                    "location": "",
+                    "level": "mid",
+                    "positions": [{
+                        "title": line.split('|')[0].strip() if '|' in line else line,
+                        "client": "",
+                        "period": has_date.group(0) if has_date else "",
+                        "highlights": [],
+                        "tech": []
+                    }]
+                }
+                job_id += 1
+            elif current_job and (line.startswith('-') or line.startswith('•') or line.startswith('*')):
+                # This is a bullet point
+                highlight = line.lstrip('-•* ').strip()
+                if highlight and len(highlight) > 10:
+                    current_job["positions"][0]["highlights"].append(highlight)
+        
+        if current_job:
+            result["experience"].append(current_job)
+    
+    # Extract skills
+    skills_section_start = -1
+    for i, line in enumerate(lines):
+        if re.match(r'^(technical\s+)?skills|technologies|competencies', line.lower()):
+            skills_section_start = i + 1
+            break
+    
+    if skills_section_start > 0:
+        skill_keywords = {
+            "ai_ml": ['ai', 'machine learning', 'ml', 'deep learning', 'neural', 'tensorflow', 'pytorch', 'llm', 'gpt', 'nlp', 'computer vision'],
+            "rpa": ['rpa', 'uipath', 'blue prism', 'automation anywhere', 'power automate', 'orchestrate'],
+            "programming": ['python', 'java', 'javascript', 'c++', 'c#', 'ruby', 'go', 'rust', 'php', 'swift', 'kotlin', 'typescript', 'react', 'angular', 'vue', 'node'],
+            "data": ['sql', 'mysql', 'postgresql', 'mongodb', 'redis', 'oracle', 'powerbi', 'tableau', 'databricks', 'spark', 'hadoop'],
+            "cloud": ['aws', 'azure', 'gcp', 'google cloud', 'kubernetes', 'docker', 'openshift', 'cloud'],
+            "other": []
+        }
+        
+        skills_text = ' '.join(lines[skills_section_start:skills_section_start + 20]).lower()
+        
+        for category, keywords in skill_keywords.items():
+            for keyword in keywords:
+                if keyword in skills_text:
+                    # Extract the actual skill name from text
+                    pattern = r'\b' + re.escape(keyword) + r'\b'
+                    matches = re.finditer(pattern, skills_text, re.IGNORECASE)
+                    for match in matches:
+                        skill_name = match.group(0).title()
+                        if skill_name not in result["skills"][category]:
+                            result["skills"][category].append(skill_name)
+                            break
+    
+    # Extract education
+    edu_section_start = -1
+    for i, line in enumerate(lines):
+        if re.match(r'^education|academic', line.lower()):
+            edu_section_start = i + 1
+            break
+    
+    if edu_section_start > 0:
+        current_edu = None
+        
+        for i in range(edu_section_start, min(edu_section_start + 20, len(lines))):
+            line = lines[i]
+            
+            # Stop if we hit another section
+            if any(keyword in line.lower() for keyword in ['experience', 'skills', 'certification', 'projects']) and len(line) < 50:
+                break
+            
+            # Detect degree
+            degree_keywords = ['bachelor', 'master', 'phd', 'doctorate', 'diploma', 'degree', 'b.s.', 'm.s.', 'b.tech', 'm.tech', 'mba']
+            if any(keyword in line.lower() for keyword in degree_keywords):
+                if current_edu:
+                    result["education"].append(current_edu)
+                
+                current_edu = {
+                    "degree": line,
+                    "institution": "",
+                    "period": "",
+                    "grade": "",
+                    "distinction": False
+                }
+            elif current_edu:
+                # Look for institution, date, or GPA
+                if re.search(r'university|college|institute|school', line, re.IGNORECASE):
+                    current_edu["institution"] = line
+                elif re.search(r'20\d{2}|19\d{2}', line):
+                    current_edu["period"] = line
+                elif re.search(r'gpa|grade|cgpa|\d\.\d', line, re.IGNORECASE):
+                    current_edu["grade"] = line
+                    if any(word in line.lower() for word in ['distinction', 'honors', 'honour', 'summa', 'magna']):
+                        current_edu["distinction"] = True
+        
+        if current_edu:
+            result["education"].append(current_edu)
+    
+    # Extract certifications
+    cert_section_start = -1
+    for i, line in enumerate(lines):
+        if re.match(r'^certifications?|licenses?', line.lower()):
+            cert_section_start = i + 1
+            break
+    
+    if cert_section_start > 0:
+        for i in range(cert_section_start, min(cert_section_start + 15, len(lines))):
+            line = lines[i]
+            
+            # Stop if we hit another section
+            if any(keyword in line.lower() for keyword in ['experience', 'education', 'skills', 'projects']) and len(line) < 50:
+                break
+            
+            if line and len(line) > 5:
+                # Check if it's in progress
+                cert_name = line
+                if any(word in line.lower() for word in ['in progress', 'pursuing', 'ongoing']):
+                    cert_name += " (In Progress)"
+                result["certifications"].append(cert_name)
+    
+    # Calculate stats
+    result["stats"]["certifications"] = len(result["certifications"])
+    result["stats"]["technologies"] = sum(len(skills) for skills in result["skills"].values())
+    
+    # Estimate years of experience from dates
+    years = set()
+    for match in re.finditer(r'20\d{2}|19\d{2}', text):
+        years.add(int(match.group(0)))
+    if years:
+        result["stats"]["years_experience"] = max(years) - min(years)
+    
+    # Set defaults for profile fields
+    result["profile"].setdefault("name", "Professional")
+    result["profile"].setdefault("email", "")
+    result["profile"].setdefault("phone", "")
+    result["profile"].setdefault("linkedin", "")
+    result["profile"].setdefault("location", "")
+    result["profile"].setdefault("title", "Professional")
+    result["profile"].setdefault("summary", "")
+    result["profile"].setdefault("years_experience", result["stats"]["years_experience"])
+    result["profile"].setdefault("company", "")
+    
+    return result
+
 # Upload resume and create new profile
 @app.post("/api/upload-resume")
 async def upload_resume(file: UploadFile = File(...), name: Optional[str] = None, email: Optional[str] = None):
@@ -440,6 +685,15 @@ async def upload_resume(file: UploadFile = File(...), name: Optional[str] = None
             if email_match:
                 email = email_match.group(0)
         
+        # Parse resume text to extract structured data
+        parsed_data = parse_resume_text(text)
+        
+        # Override with provided name/email if given
+        if name:
+            parsed_data["profile"]["name"] = name
+        if email:
+            parsed_data["profile"]["email"] = email
+        
         # Create new profile
         conn = get_db()
         c = conn.cursor()
@@ -447,74 +701,18 @@ async def upload_resume(file: UploadFile = File(...), name: Optional[str] = None
         
         c.execute(
             "INSERT INTO profiles (name, email, created_at, is_default) VALUES (?, ?, ?, ?)",
-            (name or "Unknown", email, now, 0)
+            (parsed_data["profile"]["name"], parsed_data["profile"]["email"], now, 0)
         )
         profile_id = c.lastrowid
         
-        # Store complete resume data with placeholder sections
-        profile_data = {
-            "name": name or "Unknown",
-            "email": email or "",
-            "title": "Professional",
-            "location": "",
-            "phone": "",
-            "linkedin": "",
-            "summary": text[:500],  # First 500 chars as summary
-            "years_experience": 0,
-            "company": ""
-        }
+        # Store all parsed sections
+        for section, data in parsed_data.items():
+            c.execute(
+                "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
+                (profile_id, section, json.dumps(data), now)
+            )
         
-        c.execute(
-            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
-            (profile_id, "profile", json.dumps(profile_data), now)
-        )
-        
-        # Add empty experience section
-        c.execute(
-            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
-            (profile_id, "experience", json.dumps([]), now)
-        )
-        
-        # Add empty skills section
-        skills_data = {
-            "ai_ml": [],
-            "rpa": [],
-            "programming": [],
-            "data": [],
-            "cloud": [],
-            "other": []
-        }
-        c.execute(
-            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
-            (profile_id, "skills", json.dumps(skills_data), now)
-        )
-        
-        # Add empty certifications
-        c.execute(
-            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
-            (profile_id, "certifications", json.dumps([]), now)
-        )
-        
-        # Add empty education
-        c.execute(
-            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
-            (profile_id, "education", json.dumps([]), now)
-        )
-        
-        # Add empty stats
-        stats_data = {
-            "years_experience": 0,
-            "clients_served": 0,
-            "certifications": 0,
-            "technologies": 0,
-            "sectors": []
-        }
-        c.execute(
-            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
-            (profile_id, "stats", json.dumps(stats_data), now)
-        )
-        
-        # Store raw text for future parsing
+        # Store raw text for reference
         c.execute(
             "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
             (profile_id, "raw_text", json.dumps({"text": text}), now)
@@ -524,10 +722,16 @@ async def upload_resume(file: UploadFile = File(...), name: Optional[str] = None
         conn.close()
         
         return {
-            "message": "Resume uploaded and profile created successfully",
+            "message": "Resume uploaded and parsed successfully",
             "profile_id": profile_id,
-            "name": name or "Unknown",
-            "email": email or "",
+            "name": parsed_data["profile"]["name"],
+            "email": parsed_data["profile"]["email"],
+            "parsed_sections": {
+                "experience_count": len(parsed_data["experience"]),
+                "skills_count": parsed_data["stats"]["technologies"],
+                "education_count": len(parsed_data["education"]),
+                "certifications_count": len(parsed_data["certifications"])
+            },
             "pages": len(pdf_reader.pages),
             "text_preview": text[:500],
             "filename": file.filename
