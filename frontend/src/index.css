@@ -15,9 +15,9 @@
   --text: #f0f0f8;
   --text2: #9090b0;
   --text3: #55556a;
-  --font-display: 'Syne', sans-serif;
-  --font-body: 'Cabinet Grotesk', sans-serif;
-  --font-mono: 'DM Mono', monospace;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', 'Courier New', monospace;
   --radius: 12px;
   --radius2: 20px;
   --glow: 0 0 40px rgba(79, 158, 255, 0.15);

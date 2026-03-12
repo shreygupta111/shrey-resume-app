@@ -10,7 +10,7 @@ const NAV_ITEMS = [
   { id: 'upload', label: 'Upload' },
 ]
 
-export default function Navigation({ activeSection, onNav, selectedProfileId, onProfileChange }) {
+export default function Navigation({ activeSection, onNav, selectedProfileId, onProfileChange, refreshTrigger }) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -49,6 +49,7 @@ export default function Navigation({ activeSection, onNav, selectedProfileId, on
           <ProfileSelector
             selectedProfileId={selectedProfileId}
             onProfileChange={onProfileChange}
+            refreshTrigger={refreshTrigger}
           />
         </div>
         <button className="nav__mobile-btn" onClick={() => setMobileOpen(!mobileOpen)}>

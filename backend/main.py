@@ -451,12 +451,17 @@ async def upload_resume(file: UploadFile = File(...), name: Optional[str] = None
         )
         profile_id = c.lastrowid
         
-        # Store basic profile data
+        # Store complete resume data with placeholder sections
         profile_data = {
             "name": name or "Unknown",
             "email": email or "",
             "title": "Professional",
-            "summary": text[:500]  # First 500 chars as summary
+            "location": "",
+            "phone": "",
+            "linkedin": "",
+            "summary": text[:500],  # First 500 chars as summary
+            "years_experience": 0,
+            "company": ""
         }
         
         c.execute(
@@ -464,7 +469,52 @@ async def upload_resume(file: UploadFile = File(...), name: Optional[str] = None
             (profile_id, "profile", json.dumps(profile_data), now)
         )
         
-        # Store raw text
+        # Add empty experience section
+        c.execute(
+            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
+            (profile_id, "experience", json.dumps([]), now)
+        )
+        
+        # Add empty skills section
+        skills_data = {
+            "ai_ml": [],
+            "rpa": [],
+            "programming": [],
+            "data": [],
+            "cloud": [],
+            "other": []
+        }
+        c.execute(
+            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
+            (profile_id, "skills", json.dumps(skills_data), now)
+        )
+        
+        # Add empty certifications
+        c.execute(
+            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
+            (profile_id, "certifications", json.dumps([]), now)
+        )
+        
+        # Add empty education
+        c.execute(
+            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
+            (profile_id, "education", json.dumps([]), now)
+        )
+        
+        # Add empty stats
+        stats_data = {
+            "years_experience": 0,
+            "clients_served": 0,
+            "certifications": 0,
+            "technologies": 0,
+            "sectors": []
+        }
+        c.execute(
+            "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
+            (profile_id, "stats", json.dumps(stats_data), now)
+        )
+        
+        # Store raw text for future parsing
         c.execute(
             "INSERT INTO resume_data (profile_id, section, data, updated_at) VALUES (?, ?, ?, ?)",
             (profile_id, "raw_text", json.dumps({"text": text}), now)

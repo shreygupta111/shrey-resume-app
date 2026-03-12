@@ -2,14 +2,14 @@ import { useState, useEffect } from 'react'
 import axios from 'axios'
 import './ProfileSelector.css'
 
-export default function ProfileSelector({ selectedProfileId, onProfileChange }) {
+export default function ProfileSelector({ selectedProfileId, onProfileChange, refreshTrigger }) {
   const [profiles, setProfiles] = useState([])
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     loadProfiles()
-  }, [])
+  }, [refreshTrigger])
 
   const loadProfiles = async () => {
     try {

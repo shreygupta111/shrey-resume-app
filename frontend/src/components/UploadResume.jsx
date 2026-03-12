@@ -22,9 +22,9 @@ export default function UploadResume({ onUploadSuccess }) {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
       setResult(res.data)
-      // Notify parent to refresh profiles
+      // Notify parent to refresh profiles and switch to new profile
       if (onUploadSuccess) {
-        onUploadSuccess()
+        onUploadSuccess(res.data.profile_id)
       }
     } catch (e) {
       setError(e.response?.data?.detail || 'Upload failed. Is the backend running?')

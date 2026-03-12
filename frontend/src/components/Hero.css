@@ -36,10 +36,13 @@
 .hero__name {
   font-family: var(--font-display);
   font-size: clamp(40px, 5vw, 56px);
-  font-weight: 800; line-height: 1.1;
-  color: var(--text); letter-spacing: -0.04em;
+  font-weight: 900; line-height: 1;
+  color: var(--text); letter-spacing: -0.06em;
   margin-bottom: 16px;
   max-width: fit-content;
+  font-stretch: condensed;
+  transform: scaleX(0.92);
+  transform-origin: left;
 }
 .hero__title-bar { display: flex; align-items: center; gap: 12px; }
 .hero__title-line {
@@ -122,11 +125,14 @@
 .hero__stat:hover { border-color: var(--accent); }
 .hero__stat-num {
   font-family: var(--font-display);
-  font-size: 24px; font-weight: 800;
+  font-size: 26px; font-weight: 900;
   background: linear-gradient(135deg, var(--accent), var(--accent2));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-clip: text; line-height: 1.2;
-  letter-spacing: -0.02em;
+  background-clip: text; line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  transform: scaleX(0.88);
+  transform-origin: left;
 }
 .hero__stat-label {
   font-size: 11px; color: var(--text3);

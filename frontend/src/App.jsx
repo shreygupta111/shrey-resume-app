@@ -14,6 +14,7 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [activeSection, setActiveSection] = useState('hero')
   const [selectedProfileId, setSelectedProfileId] = useState(null)
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
 
   // Load default profile on mount
   useEffect(() => {
@@ -45,12 +46,22 @@ export default function App() {
       setLoading(false)
     } catch (error) {
       console.error('Failed to load resume:', error)
+      setResume(null)
       setLoading(false)
     }
   }
 
   const handleProfileChange = (profileId) => {
     setSelectedProfileId(profileId)
+  }
+
+  const handleUploadSuccess = (newProfileId) => {
+    // Trigger profile list refresh
+    setRefreshTrigger(prev => prev + 1)
+    // Switch to the newly uploaded profile
+    if (newProfileId) {
+      setSelectedProfileId(newProfileId)
+    }
   }
 
   const track = (section) => {
@@ -81,13 +92,14 @@ export default function App() {
         onNav={track}
         selectedProfileId={selectedProfileId}
         onProfileChange={handleProfileChange}
+        refreshTrigger={refreshTrigger}
       />
       <main>
-        <section id="hero"><Hero profile={resume.profile} stats={resume.stats} onView={() => track('hero')} /></section>
-        <section id="experience"><Experience data={resume.experience} onView={() => track('experience')} /></section>
-        <section id="skills"><Skills data={resume.skills} certs={resume.certifications} onView={() => track('skills')} /></section>
-        <section id="education"><Education data={resume.education} onView={() => track('education')} /></section>
-        <section id="upload"><UploadResume onView={() => track('upload')} onUploadSuccess={loadDefaultProfile} /></section>
+        <section id="hero"><Hero profile={resume?.profile} stats={resume?.stats} onView={() => track('hero')} /></section>
+        <section id="experience"><Experience data={resume?.experience} onView={() => track('experience')} /></section>
+        <section id="skills"><Skills data={resume?.skills} certs={resume?.certifications} onView={() => track('skills')} /></section>
+        <section id="education"><Education data={resume?.education} onView={() => track('education')} /></section>
+        <section id="upload"><UploadResume onView={() => track('upload')} onUploadSuccess={handleUploadSuccess} /></section>
       </main>
     </div>
   )

@@ -22,12 +22,15 @@
   border-radius: 8px;
   display: flex; align-items: center; justify-content: center;
   font-family: var(--font-display);
-  font-weight: 800; font-size: 13px; color: white;
+  font-weight: 900; font-size: 13px; color: white;
   flex-shrink: 0;
+  letter-spacing: -0.05em;
+  transform: scaleX(0.85);
 }
 .nav__logo-text {
   font-family: var(--font-display);
   font-weight: 700; font-size: 15px; color: var(--text);
+  letter-spacing: -0.03em;
 }
 .nav__links { display: flex; list-style: none; gap: 4px; flex: 1; }
 .nav__link {

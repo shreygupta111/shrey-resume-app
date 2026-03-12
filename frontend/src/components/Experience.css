@@ -7,10 +7,12 @@
 .section-title {
   font-family: var(--font-display);
   font-size: clamp(28px, 4vw, 42px);
-  font-weight: 800; color: var(--text);
-  letter-spacing: -0.04em; line-height: 1.1;
+  font-weight: 900; color: var(--text);
+  letter-spacing: -0.05em; line-height: 1;
   margin-bottom: 12px;
   max-width: fit-content;
+  transform: scaleX(0.92);
+  transform-origin: left;
 }
 .section-sub { font-size: 15px; color: var(--text3); }
 
@@ -97,10 +99,10 @@
 }
 .exp__detail-title {
   font-family: var(--font-display);
-  font-size: 20px; font-weight: 700;
+  font-size: 20px; font-weight: 800;
   color: var(--text); margin-bottom: 4px;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 .exp__detail-client { font-size: 14px; color: var(--accent); }
 .exp__detail-period {
