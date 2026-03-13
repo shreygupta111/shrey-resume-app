@@ -1,0 +1,360 @@
+.analysis {
+  padding: 80px 0;
+  min-height: 100vh;
+}
+
+.analysis__layout {
+  display: grid;
+  gap: 24px;
+  margin-top: 40px;
+}
+
+/* Score Card */
+.analysis__score-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.analysis__score-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.analysis__score-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.analysis__score-badge {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.analysis__score-display {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.analysis__score-circle {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 8px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.analysis__score-num {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.analysis__score-max {
+  font-size: 20px;
+  color: var(--text3);
+  font-weight: 500;
+}
+
+.analysis__score-breakdown {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+
+.analysis__breakdown-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+.analysis__breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.analysis__breakdown-item:last-child {
+  border-bottom: none;
+}
+
+.analysis__breakdown-label {
+  font-size: 14px;
+  color: var(--text2);
+  font-weight: 500;
+}
+
+.analysis__breakdown-score {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text1);
+}
+
+/* Card Styles */
+.analysis__summary-card,
+.analysis__strengths-card,
+.analysis__gaps-card,
+.analysis__recommendations-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+}
+
+.analysis__card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.analysis__card-icon {
+  font-size: 24px;
+}
+
+.analysis__card-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text1);
+  margin: 0;
+}
+
+.analysis__count-badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: var(--bg1);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Summary */
+.analysis__summary-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text2);
+  margin: 0;
+}
+
+/* Strengths */
+.analysis__strengths-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.analysis__strength-item {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.analysis__strength-item:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.analysis__strength-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+}
+
+.analysis__strength-content {
+  flex: 1;
+}
+
+.analysis__strength-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text1);
+  margin: 0 0 8px 0;
+}
+
+.analysis__strength-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text2);
+  margin: 0;
+}
+
+/* Market Gaps */
+.analysis__gaps-list {
+  display: grid;
+  gap: 16px;
+}
+
+.analysis__gap-item {
+  padding: 20px;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.analysis__gap-item:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.analysis__gap-header {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.analysis__gap-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.analysis__gap-info {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.analysis__gap-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text1);
+  margin: 0;
+}
+
+.analysis__gap-priority {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.analysis__gap-priority--high {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.analysis__gap-priority--medium {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+.analysis__gap-priority--low {
+  background: rgba(59, 130, 246, 0.15);
+  color: #3b82f6;
+}
+
+.analysis__gap-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text2);
+  margin: 0;
+}
+
+/* Recommendations */
+.analysis__recommendations-list {
+  display: grid;
+  gap: 12px;
+}
+
+.analysis__recommendation-item {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.analysis__recommendation-item:hover {
+  border-color: var(--accent);
+  transform: translateX(4px);
+}
+
+.analysis__rec-bullet {
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.analysis__rec-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text2);
+  margin: 0;
+}
+
+/* Animations */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.6s ease forwards;
+  opacity: 0;
+}
+
+/* Responsive */
+@media (min-width: 768px) {
+  .analysis__layout {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .analysis__score-card {
+    grid-row: 1 / 3;
+  }
+
+  .analysis__strengths-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .analysis__layout {
+    gap: 32px;
+  }
+
+  .analysis__score-card,
+  .analysis__summary-card,
+  .analysis__strengths-card,
+  .analysis__gaps-card,
+  .analysis__recommendations-card {
+    padding: 40px;
+  }
+}
+
+/* Made with Bob */
